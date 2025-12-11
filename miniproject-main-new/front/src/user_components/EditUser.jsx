@@ -1,14 +1,14 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 
 
 
 function EditUser() {
-
+    const { user, logout } = useContext(AuthContext);
+    const userId = user?.id;   // or user?.id (백엔드 구조에 따라 조정)
     // 상태 선언
     // 기존 아이디 적는 거 자체가 보안 위험 
     // 요즘은 아이디 변경 안하는게 추세임
-    // const [userId, setUserId] = useState(""); // 기존 아이디
-    // const [newUserId, setNewUserId] = useState(""); // 새로 변경할 아이디
     const [pw, setPw] = useState("");
     const [nickname, setNickname] = useState(""); 
     const [name, setName] = useState("");
@@ -20,7 +20,7 @@ function EditUser() {
     // 회원정보 수정
     async function updateUsers() {
         if (!userId) {
-            alert("아이디를 입력하세요.")
+            alert("로그인이 필요합니다.")
             return;
         }
         
@@ -28,9 +28,9 @@ function EditUser() {
         const res = await fetch("http://localhost:8080/users/edit", {
             method: "PUT",
             headers: { "Content-Type":"application/json" },
+            credentials: "include", 
             body: JSON.stringify({
-                // old_user_id: userId,
-                new_user_id: newUserId || userId, // 새 아이디 혹은 새 아이디가 없으면 기존 아이디 사용
+               
                 user_pw: pw,
                 user_nickname:nickname,
                 user_name: name,
@@ -41,9 +41,16 @@ function EditUser() {
             })
         });
 
-        const data = await res.json();
         
-            alert (data.result ? "회원 정보 수정 완료":"수정 실패");
+        const data = await res.json();
+
+if (data.result) {
+    alert("회원 정보 수정 완료. 다시 로그인 해주세요.");
+    await logout();                 // ✅ 여기서 로그아웃
+    window.location.href = "/login"; // ✅ 로그인 페이지로 이동
+} else {
+    alert("수정 실패");
+}
          
     }        
 
@@ -58,10 +65,7 @@ return (
                 {/* 각 항목마다 라벨 추가해서 보기 좋게 정렬 */}
 
 
-            {/* <div>
-                    <label style={{display:'block', marginBottom:'5px', fontWeight:'bold'}}>현재 아이디</label>
-                    <input className="input" value={userId} placeholder="현재 아이디를 입력하세요" onChange={(e)=>setUserId(e.target.value)} />
-                </div> */}
+          
 
                 <div>
                     <label style={{display:'block', marginBottom:'5px', fontWeight:'bold'}}>닉네임 변경</label>
@@ -75,7 +79,7 @@ return (
 
                 <div>
                     <label style={{display:'block', marginBottom:'5px', fontWeight:'bold'}}>생년월일</label>
-                    <input value={dob} placeholder="YYYY-MM-DD" onChange={(e)=>setDob(e.target.value)}/> 
+                    <input value={dob} type="date" placeholder="YYYY-MM-DD" onChange={(e)=>setDob(e.target.value)}/> 
                 </div>
 
                 <div>
