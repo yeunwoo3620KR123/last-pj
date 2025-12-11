@@ -15,26 +15,50 @@ function AuthProvider({ children }) {
         if (storedUser) {
             setUser(JSON.parse(storedUser));
             setIsLogin(true);
-            setLoading(false);
-            return;
+            // setLoading(false);
+            // return;
         }
+         // ✅ 무조건 서버에 세션 확인
+    fetch("http://localhost:8080/users", { credentials: "include" })
+        .then(res => res.json())
+        .then(data => {
+            if (data.result && data.user) {
+                setUser(data.user);
+                setIsLogin(true);
+                localStorage.setItem("user", JSON.stringify(data.user));
+            } else {
+                // 서버 세션 없으면 전부 초기화
+                setUser(null);
+                setIsLogin(false);
+                localStorage.removeItem("user");
+            }
+        })
+        .catch(err => {
+            console.log(err);
+            setUser(null);
+            setIsLogin(false);
+            localStorage.removeItem("user");
+        })
+        .finally(() => setLoading(false));
+}, []);
 
-        // 서버에 세션 확인 요청
-        fetch("http://localhost:8080/users", { credentials: "include" })
-            .then(res => {
-                if (!res.ok) throw new Error("로그인이 필요합니다");
-                return res.json();
-            })
-            .then(data => {
-                if (data.user) {
-                    setUser(data.user);
-                    setIsLogin(true);
-                    localStorage.setItem("user", JSON.stringify(data.user)); // localStorage 저장
-                }
-            })
-            .catch(err => console.log(err))
-            .finally(() => setLoading(false));
-    }, []);
+
+    //     // 서버에 세션 확인 요청
+    //     fetch("http://localhost:8080/users", { credentials: "include" })
+    //         .then(res => {
+    //             if (!res.ok) throw new Error("로그인이 필요합니다");
+    //             return res.json();
+    //         })
+    //         .then(data => {
+    //             if (data.user) {
+    //                 setUser(data.user);
+    //                 setIsLogin(true);
+    //                 localStorage.setItem("user", JSON.stringify(data.user)); // localStorage 저장
+    //             }
+    //         })
+    //         .catch(err => console.log(err))
+    //         .finally(() => setLoading(false));
+    // }, []);
 
 
    

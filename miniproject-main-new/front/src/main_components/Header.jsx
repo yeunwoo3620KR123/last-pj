@@ -79,7 +79,7 @@ function onClick() {
                                 <span style={{ fontWeight: 'bold', color: 'var(--main-color)' }}>{user?.nickname || "사용자"}님</span>
                                 <li><button className="btn" style={{padding: '5px 10px', fontSize: '12px'}} onClick={handleLogout}>로그아웃</button></li>
                                 <li><Link to="/cart">장바구니</Link></li>
-                                <li><Link to="/settings">마이페이지</Link></li>
+                                <li><Link to="/mainpage">마이페이지</Link></li>
                             </>
                         ) : (
                             <>
